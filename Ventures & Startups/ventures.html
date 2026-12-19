@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>EPGP Connect · Ventures (demo)</title>
+<meta name="claude:search" content="Demo of a ventures section for the IIM Kozhikode EPGP batch: find a co-founder with skill matching, get structured feedback on startup ideas, and browse batchmate startups. Consent-based introductions only. Indigo dashboard style.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f5fb;--sf:#fff;--tx:#1b1a33;--mu:#6a6988;--bd:#dedcef;--pr:#312e81;--pt:#fff;--ac:#e0a100;--chip:#ecebf8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#13122b;--sf:#1c1b3a;--tx:#ecebfa;--mu:#a3a2c6;--bd:#33316a;--pr:#8b88f0;--pt:#13122b;--ac:#f0b82e;--chip:#2a2958}}
+:root[data-theme=dark]{--bg:#13122b;--sf:#1c1b3a;--tx:#ecebfa;--mu:#a3a2c6;--bd:#33316a;--pr:#8b88f0;--pt:#13122b;--ac:#f0b82e;--chip:#2a2958}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "Instrument Sans",system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+h1{font-size:22px;margin:0}h2{font-size:16px;margin:16px 0 0}.sub{color:var(--mu);font-size:13px}
+nav{display:flex;gap:4px;background:var(--chip);padding:4px;border-radius:10px;flex-wrap:wrap}
+nav button{border:0;background:none;color:var(--mu);padding:8px 14px;border-radius:7px;font:600 14px inherit;font-family:inherit;cursor:pointer}
+nav button[aria-selected=true]{background:var(--pr);color:var(--pt)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+.note{background:var(--chip);border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:14px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:14px 16px;margin-bottom:10px;display:grid;grid-template-columns:1fr auto;gap:8px 16px}
+.card h3{margin:0;font-size:17px}.meta{color:var(--mu);font-size:13px}.score{font-weight:700;font-size:20px;color:var(--pr);text-align:right}.score small{display:block;font-size:11px;font-weight:500;color:var(--mu)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}.chip{background:var(--chip);border-radius:6px;padding:2px 9px;font-size:13px}.chip.hit{background:var(--pr);color:var(--pt)}
+.acts{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--bd);padding-top:10px}
+.a{border:1px solid var(--bd);background:none;color:var(--tx);border-radius:7px;padding:5px 11px;font:500 13px inherit;font-family:inherit;cursor:pointer}
+.a[aria-pressed=true]{background:var(--chip);border-color:var(--pr);font-weight:700}
+.a.main{background:var(--pr);color:var(--pt);border-color:var(--pr);font-weight:600}
+.st{font-size:13px;font-weight:600;color:var(--pr)}
+label{display:block;font-weight:600;font-size:13px;margin:12px 0 4px}
+input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--bd);border-radius:8px;background:var(--sf);color:var(--tx);font:inherit}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}@media(max-width:640px){.grid{grid-template-columns:1fr}.card{grid-template-columns:1fr}.score{text-align:left}}
+.go{background:var(--pr);color:var(--pt);border:0;border-radius:8px;padding:10px 18px;font:600 14px inherit;font-family:inherit;cursor:pointer;margin-top:16px}
+.chk{display:flex;gap:8px;align-items:center;font-weight:500;margin:10px 0 0}.chk input{width:auto}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--pr);color:var(--pt);padding:10px 16px;border-radius:8px;font-weight:600}
+[hidden]{display:none!important}
+</style></head><body><div class="wrap">
+<header><div><h1>EPGP Connect · Ventures</h1><div class="sub">Co-founders, ideas and startups from the batch. Demo data.</div></div>
+<nav role="tablist"><button role="tab" data-t="co" aria-selected="true">Co-founders</button><button role="tab" data-t="idea" aria-selected="false">Validate ideas</button><button role="tab" data-t="dir" aria-selected="false">Startups</button><button role="tab" data-t="post" aria-selected="false">Post</button></nav></header>
+<div class="note">Introductions only. No money moves through this portal and nothing here is investment advice. Contact details are shared only after both sides agree.</div>
+
+<section id="co"><div class="sub">Your profile: brings <b>Product, Analytics, SQL</b> · needs <b>Finance, Sales</b> · part-time · Pune</div><h2>Suggested co-founders</h2><div id="colist" style="margin-top:10px"></div></section>
+<section id="idea" hidden><div id="idealist"></div></section>
+<section id="dir" hidden><div id="dirlist"></div></section>
+<section id="post" hidden><form onsubmit="return false"><div class="grid">
+<div><label for="ty">I want to</label><select id="ty"><option>Find a co-founder</option><option>Validate an idea</option></select></div>
+<div><label for="hd">One-line headline</label><input id="hd" value="Credit tool for small retailers"></div>
+<div><label for="dm">Domain</label><input id="dm" value="FinTech"></div>
+<div><label for="cm">Commitment</label><select id="cm"><option>Part-time</option><option>Full-time</option><option>Full-time after transition</option></select></div>
+<div><label for="br">I bring (comma separated)</label><input id="br" value="Finance, Credit risk"></div>
+<div><label for="nd">I need (comma separated)</label><input id="nd" value="Tech, Product"></div></div>
+<label for="td">What have you already tested? <span class="sub">optional</span></label><textarea id="td" rows="3">Spoke to 8 shop owners; 5 said cash flow is the main problem.</textarea>
+<label class="chk"><input type="checkbox" id="cf" checked> Hide idea details until someone shows interest</label>
+<label class="chk"><input type="checkbox" id="au" checked> This does not conflict with my employer's policies</label>
+<button class="go" id="pub">Post to batch</button></form></section></div>
+<div class="toast" id="toast" hidden></div>
+<script>
+const MY={brings:["Product","Analytics","SQL"],needs:["Finance","Sales"]};
+let co=[{n:"Kavya N.",s:"Section B",d:"FinTech",h:"SME invoice financing",b:["Finance","Credit risk"],nd:["Product","Tech"],c:"Part-time now, full-time in 6 months",l:"Pune",st:""},
+{n:"Arjun M.",s:"Section E",d:"HealthTech",h:"Remote diagnostics for tier-2 towns",b:["Operations","Healthcare"],nd:["Analytics","Sales"],c:"Full-time",l:"Bengaluru",st:""},
+{n:"Sana P.",s:"Section A",d:"EdTech",h:"Mid-career upskilling cohorts",b:["Sales","Learning"],nd:["Product","Growth"],c:"Part-time",l:"Remote",st:""}];
+let ideas=[{id:1,h:"Credit tool for small retailers",q:"Do you advise or work with small retailers? Would a daily cash-flow score help?",by:"A batchmate (name shown after interest)",r:{"I have this problem":4,"I'd pay":2,"I can introduce someone":6,"Exists already":1},m:[]},
+{id:2,h:"Peer reviews for freelance consultants",q:"Would you hire a consultant based on verified peer ratings?",by:"A batchmate (name shown after interest)",r:{"I have this problem":9,"I'd pay":3,"I can introduce someone":2,"Exists already":4},m:[]}];
+let dir=[{n:"Greenloop",st:"Revenue",sec:"Climate",by:"Rohit K., Section C",lf:["Customers","Advisors"]},{n:"Medlane",st:"Prototype",sec:"HealthTech",by:"Imran A., Section B",lf:["Hiring","Pilot customer"]},{n:"Ledgerly",st:"Idea",sec:"FinTech",by:"Meera S., Section F",lf:["Co-founder"]}];
+const $=s=>document.querySelector(s);
+const sc=p=>{const a=p.nd.filter(x=>MY.brings.includes(x)).length/p.nd.length,b=p.b.filter(x=>MY.needs.includes(x)).length/MY.needs.length;return Math.round((a+b)/2*100)};
+const chips=(a,hit)=>a.map(x=>`<span class="chip${hit.includes(x)?" hit":""}">${x}</span>`).join("");
+function render(){
+$("#colist").innerHTML=[...co].sort((a,b)=>sc(b)-sc(a)).map((p,i)=>{const k=co.indexOf(p);
+const act=p.st==""?`<button class="a main" data-i="${k}" data-x="req">Request intro</button><button class="a" data-i="${k}" data-x="no">Not now</button>`:p.st=="req"?`<span class="st">Intro requested. Waiting for them to accept.</span><button class="a" data-i="${k}" data-x="acc">Demo: they accept</button>`:p.st=="acc"?`<span class="st">Intro accepted. Contact details sent to both of you by email.</span>`:`<span class="meta">Hidden from your list</span>`;
+return `<article class="card" style="${p.st=="no"?"opacity:.5":""}"><div><h3>${p.n} <span class="meta">· ${p.s} · ${p.l}</span></h3><div class="meta">${p.d} · ${p.h} · ${p.c}</div>
+<div class="chips"><span class="meta">Brings</span>${chips(p.b,MY.needs)}<span class="meta">Needs</span>${chips(p.nd,MY.brings)}</div></div><div class="score">${sc(p)}%<small>two-way skill fit</small></div><div class="acts">${act}</div></article>`}).join("");
+$("#idealist").innerHTML=ideas.map(d=>`<article class="card"><div><h3>${d.h}</h3><div class="meta">${d.by}</div><p style="margin:6px 0 0">${d.q}</p></div><div></div><div class="acts">${Object.keys(d.r).map(k=>`<button class="a" aria-pressed="${d.m.includes(k)}" data-d="${d.id}" data-k="${k}">${k} · ${d.r[k]}</button>`).join("")}</div></article>`).join("");
+$("#dirlist").innerHTML=dir.map(s=>`<article class="card"><div><h3>${s.n}</h3><div class="meta">${s.sec} · ${s.st} · ${s.by}</div><div class="chips"><span class="meta">Looking for</span>${s.lf.map(x=>`<span class="chip">${x}</span>`).join("")}</div></div><div></div><div class="acts"><button class="a main" data-x="help">Offer help</button></div></article>`).join("")}
+function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,1800)}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+if(d.t){document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected",x==b));["co","idea","dir","post"].forEach(i=>$("#"+i).hidden=i!=d.t)}
+if(d.x=="req"){co[d.i].st="req";render();toast("Intro requested")}
+if(d.x=="acc"){co[d.i].st="acc";render();toast("Both sides agreed")}
+if(d.x=="no"){co[d.i].st="no";render()}
+if(d.x=="help")toast("Offer sent to the founder")
+if(d.k){const x=ideas.find(i=>i.id==d.d);if(x.m.includes(d.k)){x.m=x.m.filter(y=>y!=d.k);x.r[d.k]--}else{x.m.push(d.k);x.r[d.k]++}render()}
+if(b.id=="pub"){if(!$("#hd").value||!$("#au").checked){toast("Add a headline and confirm the employer tick");return}
+const sp=s=>s.split(",").map(x=>x.trim()).filter(Boolean);
+if($("#ty").value=="Find a co-founder"){co.unshift({n:"You",s:"",d:$("#dm").value,h:$("#hd").value,b:sp($("#br").value),nd:sp($("#nd").value),c:$("#cm").value,l:"",st:"no"})}
+else ideas.unshift({id:Date.now(),h:$("#hd").value,q:$("#td").value||"Would this solve a real problem for you?",by:"You",r:{"I have this problem":0,"I'd pay":0,"I can introduce someone":0,"Exists already":0},m:[]});
+render();toast("Posted to the batch");document.querySelector("nav [data-t=idea]").click()}});
+render();
+</script></body></html>
