@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>EPGP Connect · Job Board (demo)</title>
+<meta name="claude:search" content="Demo of a job board for the IIM Kozhikode EPGP batch. Batchmates post openings from their organisations; members get skill and location matches on a personal dashboard where they can star, apply, or dismiss. Indigo, clean dashboard UI.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f5fb;--sf:#fff;--tx:#1b1a33;--mu:#6a6988;--bd:#dedcef;--pr:#312e81;--pt:#fff;--ac:#e0a100;--ok:#14794d;--bad:#a63b3b;--chip:#ecebf8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#13122b;--sf:#1c1b3a;--tx:#ecebfa;--mu:#a3a2c6;--bd:#33316a;--pr:#8b88f0;--pt:#13122b;--ac:#f0b82e;--ok:#4cc38a;--bad:#e27d7d;--chip:#2a2958}}
+:root[data-theme=dark]{--bg:#13122b;--sf:#1c1b3a;--tx:#ecebfa;--mu:#a3a2c6;--bd:#33316a;--pr:#8b88f0;--pt:#13122b;--ac:#f0b82e;--ok:#4cc38a;--bad:#e27d7d;--chip:#2a2958}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "Instrument Sans",system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:22px;margin:0;letter-spacing:-.01em}.sub{color:var(--mu);font-size:13px}
+nav{display:flex;gap:4px;background:var(--chip);padding:4px;border-radius:10px}
+nav button{border:0;background:none;color:var(--mu);padding:8px 14px;border-radius:7px;font:600 14px inherit;font-family:inherit;cursor:pointer}
+nav button[aria-selected=true]{background:var(--pr);color:var(--pt)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+.profile{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:14px 16px;display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chip{background:var(--chip);border-radius:6px;padding:2px 9px;font-size:13px}
+.chip.hit{background:var(--pr);color:var(--pt)}
+.bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.f{border:1px solid var(--bd);background:var(--sf);color:var(--tx);border-radius:20px;padding:5px 12px;font:500 13px inherit;font-family:inherit;cursor:pointer}
+.f[aria-pressed=true]{background:var(--pr);color:var(--pt);border-color:var(--pr)}
+.job{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:14px 16px;margin-bottom:10px;display:grid;grid-template-columns:1fr auto;gap:8px 16px}
+.job.dim{opacity:.55}.job h3{margin:0;font-size:17px}.meta{color:var(--mu);font-size:13px}
+.score{font-weight:700;font-size:20px;text-align:right;color:var(--pr)}.score small{display:block;font-size:11px;font-weight:500;color:var(--mu)}
+.acts{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--bd);padding-top:10px}
+.a{border:1px solid var(--bd);background:none;color:var(--tx);border-radius:7px;padding:5px 11px;font:500 13px inherit;font-family:inherit;cursor:pointer}
+.a[aria-pressed=true]{background:var(--chip);border-color:var(--pr);font-weight:700}
+.a.star[aria-pressed=true]{color:var(--ac);border-color:var(--ac)}
+.pill{font-size:12px;font-weight:600;padding:2px 8px;border-radius:5px;background:var(--chip)}
+.who{margin-left:auto}
+input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--bd);border-radius:8px;background:var(--sf);color:var(--tx);font:inherit}
+label{display:block;font-weight:600;font-size:13px;margin:12px 0 4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}@media(max-width:640px){.grid{grid-template-columns:1fr}.job{grid-template-columns:1fr}.score{text-align:left}}
+.go{background:var(--pr);color:var(--pt);border:0;border-radius:8px;padding:10px 18px;font:600 14px inherit;font-family:inherit;cursor:pointer;margin-top:16px}
+.empty{padding:36px;text-align:center;color:var(--mu);border:1px dashed var(--bd);border-radius:10px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--pr);color:var(--pt);padding:10px 16px;border-radius:8px;font-weight:600}
+.mbox{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:4px 16px 16px;margin-bottom:14px}
+.chk{display:flex;gap:8px;align-items:center;font-weight:500;margin:10px 0 0}.chk input{width:auto}
+h2{font-size:16px;margin:18px 0 0}
+[hidden]{display:none!important}
+</style></head><body><div class="wrap">
+<header><div><h1>EPGP Connect · Jobs</h1><div class="sub">Posted by batchmates, for batchmates. Demo data.</div></div>
+<nav role="tablist"><button role="tab" data-t="dash" aria-selected="true">My matches</button><button role="tab" data-t="browse" aria-selected="false">Browse all</button><button role="tab" data-t="post" aria-selected="false">Post a job</button></nav></header>
+
+<section id="dash"><div class="profile"><div><strong>Your profile</strong> <span class="sub">· CV uploaded · Bengaluru, Pune · open to remote</span>
+<div class="chips" id="myskills"></div></div><div class="sub">Matches use your skills, location and domain.<br>Only batchmates see this.</div></div>
+<div class="bar" id="filters"></div><div id="matches"></div></section>
+
+<section id="browse" hidden><div class="grid"><div><label for="q">Search</label><input id="q" placeholder="Title, company, skill"></div>
+<div><label for="loc">Location</label><select id="loc"><option value="">Any</option></select></div></div><div id="all" style="margin-top:14px"></div></section>
+
+<section id="post" hidden><div class="bar" id="methods"><button class="f" aria-pressed="true" data-m="paste">Paste text</button><button class="f" aria-pressed="false" data-m="link">Careers link</button><button class="f" aria-pressed="false" data-m="bulk">Bulk upload</button></div>
+<div id="m-paste" class="mbox"><label for="raw">Paste a job message from WhatsApp, LinkedIn or email</label><textarea id="raw" rows="5" placeholder="Hiring: Senior Product Manager at Acme, Bengaluru. SaaS, analytics. DM me for referral."></textarea><button class="go" data-x="paste">Read and fill the form</button> <span class="sub">You can also forward the message to jobs@epgpconnect.online. Reading is simulated in this demo.</span></div>
+<div id="m-link" class="mbox" hidden><label for="lk">Careers page link</label><input id="lk" placeholder="https://acme.wd3.myworkdayjobs.com/careers"><label for="rq">Requisition ID(s), optional</label><input id="rq" placeholder="R-10234, R-10235"><button class="go" data-x="link">Import role</button> <span class="sub">Public postings only. If the page can't be read, paste the text instead.</span></div>
+<div id="m-bulk" class="mbox" hidden><label for="csv">Upload a CSV</label><input id="csv" type="file" accept=".csv"><div class="sub">Columns: title, company, location, apply_link. One row per role.</div><button class="go" data-x="bulk">Check rows</button></div>
+<h2>Review and post</h2><div class="sub">Required: title, company, location and how to apply. The rest is optional.</div>
+<form id="pf" onsubmit="return false"><div class="grid">
+<div><label for="pt">Role title</label><input id="pt" value="Senior Product Manager"></div>
+<div><label for="pc">Organisation</label><input id="pc" value="Your company"></div>
+<div><label for="pl">Location</label><input id="pl" value="Bengaluru"></div>
+<div><label for="pw">Work mode <span class="sub">optional</span></label><select id="pw"><option>Hybrid</option><option>On-site</option><option>Remote</option></select></div>
+<div><label for="ps">Skills, comma separated <span class="sub">optional, helps matching</span></label><input id="ps" value="Product, SaaS, Analytics"></div>
+<div><label for="pa">How to apply</label><select id="pa"><option>Refer me via batchmate</option><option>Company careers link</option><option>Email the poster</option></select></div></div>
+<label for="pd">Description <span class="sub">optional</span></label><textarea id="pd" rows="4">Own the roadmap for a B2B product line. 10+ years experience.</textarea>
+<label class="chk"><input type="checkbox" id="auth" checked> I'm authorised to share this role</label><label class="chk"><input type="checkbox" id="conf"> Hide company name until someone shows interest</label>
+<button class="go" id="pub">Post to batch</button> <span class="sub">Posts expire after 45 days. The poster is shown as the referrer.</span></form></section>
+</div><div class="toast" id="toast" hidden></div>
+<script>
+const ME=["Product","Analytics","SaaS","Strategy","SQL"],MYLOC=["Bengaluru","Pune","Remote"];
+const S=["New","Starred","Applied","Shortlisted","Not shortlisted","Not relevant"];
+let jobs=[
+{id:1,t:"Director, Product",c:"Freshworks",l:"Bengaluru",m:"Hybrid",sk:["Product","SaaS","Analytics"],by:"Section C · Ananya R.",d:"3d ago",st:"New"},
+{id:2,t:"Head of Strategy",c:"Tata Digital",l:"Mumbai",m:"On-site",sk:["Strategy","Finance","Analytics"],by:"Section A · Rohit K.",d:"5d ago",st:"New"},
+{id:3,t:"Data Science Lead",c:"Razorpay",l:"Bengaluru",m:"Hybrid",sk:["SQL","Python","Analytics"],by:"Section F · Meera S.",d:"1d ago",st:"Starred"},
+{id:4,t:"Program Manager, Cloud",c:"Microsoft",l:"Pune",m:"Hybrid",sk:["Product","Cloud","Strategy"],by:"Section B · Imran A.",d:"1w ago",st:"Applied"},
+{id:5,t:"GM, Operations",c:"Delhivery",l:"Gurugram",m:"On-site",sk:["Operations","Supply chain"],by:"Section D · Vikram T.",d:"2d ago",st:"New"},
+{id:6,t:"Principal PM, Fintech",c:"PhonePe",l:"Remote",m:"Remote",sk:["Product","Payments","SQL"],by:"Section E · Neha P.",d:"4d ago",st:"Shortlisted"}];
+const $=s=>document.querySelector(s);let flt="All";
+function score(j){const h=j.sk.filter(s=>ME.includes(s)).length,sp=h/j.sk.length;const lo=MYLOC.includes(j.l)||j.m=="Remote"?1:0;return{n:Math.round(sp*70+lo*30),h:h}}
+function card(j,full){const sc=score(j);const dim=j.st=="Not relevant"?" dim":"";
+const acts=full?`<button class="a star" aria-pressed="${j.st=="Starred"}" data-id="${j.id}" data-s="Starred">★ Star</button>`+["Applied","Shortlisted","Not shortlisted","Not relevant"].map(s=>`<button class="a" aria-pressed="${j.st==s}" data-id="${j.id}" data-s="${s}">${s}</button>`).join("")+`<span class="meta who">Posted by ${j.by} · ${j.d}</span>`:`<span class="meta">Posted by ${j.by} · ${j.d}</span><button class="a who" data-open="${j.id}">View &amp; apply</button>`;
+return `<article class="job${dim}"><div><h3>${j.t} <span class="pill">${j.st}</span></h3><div class="meta">${j.c} · ${j.l} · ${j.m}</div><div class="chips">${j.sk.map(s=>`<span class="chip${ME.includes(s)?" hit":""}">${s}</span>`).join("")}</div></div><div class="score">${sc.n}%<small>${sc.h} of ${j.sk.length} skills${MYLOC.includes(j.l)||j.m=="Remote"?", location fits":""}</small></div><div class="acts">${acts}</div></article>`}
+function render(){$("#myskills").innerHTML=ME.map(s=>`<span class="chip">${s}</span>`).join("");
+const cnt=s=>s=="All"?jobs.length:jobs.filter(j=>j.st==s).length;
+$("#filters").innerHTML=["All",...S].map(s=>`<button class="f" aria-pressed="${flt==s}" data-f="${s}">${s} ${cnt(s)}</button>`).join("");
+const list=jobs.filter(j=>flt=="All"||j.st==flt).sort((a,b)=>score(b).n-score(a).n);
+$("#matches").innerHTML=list.length?list.map(j=>card(j,1)).join(""):'<div class="empty">Nothing here yet. Star or apply to a match and it moves to this list.</div>';
+const q=$("#q").value.toLowerCase(),l=$("#loc").value;
+const r=jobs.filter(j=>(!l||j.l==l)&&(j.t+j.c+j.sk.join()).toLowerCase().includes(q));
+$("#all").innerHTML=r.length?r.map(j=>card(j,0)).join(""):'<div class="empty">No roles match. Try a broader skill or clear the location.</div>'}
+function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,1800)}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+if(b.dataset.t){document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected",x==b));["dash","browse","post"].forEach(i=>$("#"+i).hidden=i!=b.dataset.t)}
+if(b.dataset.f){flt=b.dataset.f;render()}
+if(b.dataset.m){document.querySelectorAll("#methods .f").forEach(x=>x.setAttribute("aria-pressed",x==b));["paste","link","bulk"].forEach(i=>$("#m-"+i).hidden=i!=b.dataset.m)}
+if(b.dataset.x=="paste"){const r=$("#raw").value.trim();if(!r){toast("Paste a job message first");return}const L=["Bengaluru","Pune","Mumbai","Gurugram","Hyderabad","Chennai","Remote"],K=["Product","SaaS","Analytics","SQL","Python","Strategy","Finance","Operations","Cloud","Payments"];const co=(r.match(/\bat ([A-Z][\w&]+)/)||[])[1];$("#pt").value=r.split("\n")[0].replace(/^(we are hiring|hiring)[:\s-]*/i,"").split(" at ")[0].slice(0,70);if(co)$("#pc").value=co;$("#pl").value=L.find(x=>r.includes(x))||"";$("#ps").value=K.filter(k=>r.toLowerCase().includes(k.toLowerCase())).join(", ");$("#pd").value=r;toast("Filled. Check the details, then post");$("#pf").scrollIntoView({behavior:"smooth"})}
+if(b.dataset.x=="link"){const u=$("#lk").value.trim();if(!u){toast("Enter the careers page link");return}let h="";try{h=new URL(u).hostname}catch(e){toast("That doesn't look like a link");return}const co=h.split(".")[0],ids=$("#rq").value.split(",").map(s=>s.trim()).filter(Boolean);$("#pc").value=co[0].toUpperCase()+co.slice(1);$("#pt").value="Role from careers page"+(ids[0]?" ("+ids[0]+")":"");$("#pa").value="Company careers link";$("#pd").value=u+(ids.length>1?"\nAlso importing: "+ids.slice(1).join(", "):"");toast(ids.length>1?ids.length+" roles found. Showing the first":"Imported. Check the details");$("#pf").scrollIntoView({behavior:"smooth"})}
+if(b.dataset.x=="bulk"){toast("3 rows read, 0 duplicates. Ready to post")}
+if(b.dataset.s){const j=jobs.find(x=>x.id==b.dataset.id);j.st=j.st==b.dataset.s?"New":b.dataset.s;render();toast("Marked "+j.st.toLowerCase())}
+if(b.dataset.open){const j=jobs.find(x=>x.id==b.dataset.open);if(j.st=="New")j.st="Applied";render();toast("Applied. Poster notified")}
+if(b.id=="pub"){if(!$("#pt").value||!$("#pc").value||!$("#pl").value||!$("#auth").checked){toast("Add title, company, location and confirm you can share this role");return}if(jobs.some(j=>j.t==$("#pt").value&&j.c==$("#pc").value)){toast("This role is already posted");return}jobs.unshift({id:Date.now(),t:$("#pt").value,c:$("#pc").value,l:$("#pl").value,m:$("#pw").value,sk:$("#ps").value.split(",").map(s=>s.trim()).filter(Boolean),by:"You",d:"just now",st:"New"});render();toast("Posted. Matching batchmates notified");document.querySelector('nav [data-t=dash]').click()}});
+$("#q").oninput=render;$("#loc").onchange=render;
+[...new Set(jobs.map(j=>j.l))].forEach(l=>$("#loc").add(new Option(l,l)));render();
+</script></body></html>
